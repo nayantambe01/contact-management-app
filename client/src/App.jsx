@@ -75,27 +75,39 @@ function App() {
     }
   };
 
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this contact?")) return;
+
+    try {
+      await axios.delete(`${API_URL}/api/contacts/${id}`);
+      setContacts(contacts.filter(contact => contact._id !== id));
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete contact");
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-10 font-sans text-gray-800">
+    <div className="min-h-screen p-4 font-sans text-gray-800 bg-gray-50 md:p-10">
       <div className="max-w-6xl mx-auto">
         
         <header className="mb-10 text-center">
-          <h1 className="text-4xl font-extrabold text-blue-600 tracking-tight">📞 Contact Manager</h1>
-          <p className="text-gray-500 mt-2">Store and manage your contacts efficiently</p>
+          <h1 className="text-4xl font-extrabold tracking-tight text-blue-600">📞 Contact Manager</h1>
+          <p className="mt-2 text-gray-500">Store and manage your contacts efficiently</p>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           
           <div className="lg:col-span-4">
-            <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 sticky top-10">
-              <h2 className="text-xl font-bold mb-5 flex items-center gap-2">
+            <div className="sticky p-6 bg-white border border-gray-100 shadow-lg rounded-xl top-10">
+              <h2 className="flex items-center gap-2 mb-5 text-xl font-bold">
                 <span>➕</span> Add New Contact
               </h2>
               
               <form onSubmit={handleSubmit} className="space-y-4">
                 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Name <span className="text-red-500">*</span></label>
+                  <label className="block mb-1 text-sm font-semibold text-gray-700">Name <span className="text-red-500">*</span></label>
                   <input 
                     type="text" name="name" 
                     value={formData.name} onChange={handleChange}
@@ -103,11 +115,11 @@ function App() {
                     className={`w-full p-3 border rounded-lg outline-none transition-all duration-200
                       ${errors.name ? 'border-red-500 bg-red-50 focus:ring-red-200' : 'border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'}`}
                   />
-                  {errors.name && <p className="text-red-500 text-xs mt-1 font-medium">⚠️ {errors.name}</p>}
+                  {errors.name && <p className="mt-1 text-xs font-medium text-red-500">⚠️ {errors.name}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Email <span className="text-red-500">*</span></label>
+                  <label className="block mb-1 text-sm font-semibold text-gray-700">Email <span className="text-red-500">*</span></label>
                   <input 
                     type="email" name="email" 
                     value={formData.email} onChange={handleChange}
@@ -115,11 +127,11 @@ function App() {
                     className={`w-full p-3 border rounded-lg outline-none transition-all duration-200
                       ${errors.email ? 'border-red-500 bg-red-50 focus:ring-red-200' : 'border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'}`}
                   />
-                  {errors.email && <p className="text-red-500 text-xs mt-1 font-medium">⚠️ {errors.email}</p>}
+                  {errors.email && <p className="mt-1 text-xs font-medium text-red-500">⚠️ {errors.email}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Phone <span className="text-red-500">*</span></label>
+                  <label className="block mb-1 text-sm font-semibold text-gray-700">Phone <span className="text-red-500">*</span></label>
                   <input 
                     type="text" name="phone" 
                     value={formData.phone} onChange={handleChange}
@@ -127,17 +139,17 @@ function App() {
                     className={`w-full p-3 border rounded-lg outline-none transition-all duration-200
                       ${errors.phone ? 'border-red-500 bg-red-50 focus:ring-red-200' : 'border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'}`}
                   />
-                  {errors.phone && <p className="text-red-500 text-xs mt-1 font-medium">⚠️ {errors.phone}</p>}
+                  {errors.phone && <p className="mt-1 text-xs font-medium text-red-500">⚠️ {errors.phone}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Message</label>
+                  <label className="block mb-1 text-sm font-semibold text-gray-700">Message</label>
                   <textarea 
                     name="message" 
                     value={formData.message} onChange={handleChange}
                     rows="3"
                     placeholder="Optional notes..."
-                    className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
+                    className="w-full p-3 transition-all border border-gray-200 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
@@ -158,32 +170,36 @@ function App() {
           <div className="lg:col-span-8">
             <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 min-h-[600px] flex flex-col">
               
-              <div className="flex justify-between items-center mb-6 border-b pb-4">
-                <h2 className="text-xl font-bold flex items-center gap-2">
+              <div className="flex items-center justify-between pb-4 mb-6 border-b">
+                <h2 className="flex items-center gap-2 text-xl font-bold">
                   <span>📋</span> Your Contacts
                 </h2>
-                <span className="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">
+                <span className="px-3 py-1 text-xs font-bold text-blue-800 bg-blue-100 rounded-full">
                   {contacts.length} Total
                 </span>
               </div>
               
-              <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+              <div className="flex-1 pr-2 overflow-y-auto custom-scrollbar">
                 
                 {isLoading ? (
                   <div className="flex flex-col items-center justify-center h-64 text-gray-400">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                    <div className="w-12 h-12 mb-4 border-b-2 border-blue-600 rounded-full animate-spin"></div>
                     <p>Loading your contacts...</p>
                   </div>
                 ) : contacts.length === 0 ? (
-                  <div className="text-center py-20 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
-                    <p className="text-4xl mb-2">📭</p>
-                    <p className="text-gray-500 font-medium">No contacts found yet.</p>
-                    <p className="text-gray-400 text-sm">Fill out the form to add one!</p>
+                  <div className="py-20 text-center border-2 border-gray-200 border-dashed rounded-lg bg-gray-50">
+                    <p className="mb-2 text-4xl">📭</p>
+                    <p className="font-medium text-gray-500">No contacts found yet.</p>
+                    <p className="text-sm text-gray-400">Fill out the form to add one!</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {contacts.map((contact) => (
-                      <ContactCard key={contact._id} contact={contact} />
+                      <ContactCard 
+                        key={contact._id} 
+                        contact={contact} 
+                        onDelete={handleDelete} 
+                      />
                     ))}
                   </div>
                 )}

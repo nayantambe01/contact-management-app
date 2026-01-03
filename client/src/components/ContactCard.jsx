@@ -1,30 +1,33 @@
-// client/src/components/ContactCard.jsx
-
-const ContactCard = ({ contact }) => {
+const ContactCard = ({ contact, onDelete }) => {
   return (
-    <div className="group p-5 bg-white border border-gray-100 rounded-xl hover:shadow-md hover:border-blue-200 transition-all duration-200 relative overflow-hidden">
-      {/* Decorative left border on hover */}
-      <div className="absolute top-0 left-0 w-1 h-full bg-blue-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+    <div className="relative p-5 overflow-hidden transition-all duration-200 bg-white border border-gray-100 group rounded-xl hover:shadow-md hover:border-blue-200">
+      <div className="absolute top-0 left-0 w-1 h-full transition-opacity bg-blue-500 opacity-0 group-hover:opacity-100"></div>
       
-      <h3 className="font-bold text-lg text-gray-800 mb-1">{contact.name}</h3>
+      <div className="flex items-start justify-between">
+        <h3 className="mb-1 text-lg font-bold text-gray-800">{contact.name}</h3>
+        <button 
+          onClick={() => onDelete(contact._id)}
+          className="p-1 text-gray-400 transition-colors hover:text-red-500"
+          title="Delete Contact"
+        >
+          🗑️
+        </button>
+      </div>
       
-      <div className="space-y-2 mt-3">
-        {/* Email Row */}
+      <div className="mt-2 space-y-2">
         <div className="flex items-center text-sm text-gray-600">
-          <span className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center mr-3 text-blue-500">📧</span>
+          <span className="flex items-center justify-center w-8 h-8 mr-3 text-blue-500 rounded-full bg-blue-50">📧</span>
           <span className="truncate" title={contact.email}>{contact.email}</span>
         </div>
         
-        {/* Phone Row */}
         <div className="flex items-center text-sm text-gray-600">
-          <span className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center mr-3 text-green-500">📞</span>
+          <span className="flex items-center justify-center w-8 h-8 mr-3 text-green-500 rounded-full bg-green-50">📞</span>
           <span>{contact.phone}</span>
         </div>
       </div>
 
-      {/* Message Row (Conditional) */}
       {contact.message && (
-        <div className="mt-4 pt-3 border-t border-gray-50 text-sm text-gray-500 italic bg-gray-50 p-2 rounded">
+        <div className="p-2 pt-3 mt-4 text-sm italic text-gray-500 border-t rounded border-gray-50 bg-gray-50">
           "{contact.message}"
         </div>
       )}
