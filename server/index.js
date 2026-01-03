@@ -49,4 +49,13 @@ app.get('/api/contacts', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
+app.delete('/api/contacts/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await Contact.findByIdAndDelete(id);
+    res.json({ message: "Contact deleted" });
+  } catch (error) {
+    res.status(500).json({ error: "Server Error" });
+  }
+});
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
