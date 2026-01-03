@@ -8,6 +8,7 @@ function App() {
   const [contacts, setContacts] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   
   const [formData, setFormData] = useState({
     name: '',
@@ -86,6 +87,11 @@ function App() {
       alert("Failed to delete contact");
     }
   };
+
+  const filteredContacts = contacts.filter(contact => 
+    contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    contact.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen p-4 font-sans text-gray-800 bg-gray-50 md:p-10">
@@ -175,8 +181,18 @@ function App() {
                   <span>📋</span> Your Contacts
                 </h2>
                 <span className="px-3 py-1 text-xs font-bold text-blue-800 bg-blue-100 rounded-full">
-                  {contacts.length} Total
+                  {filteredContacts.length} Found
                 </span>
+              </div>
+
+              <div className="mb-4">
+                <input 
+                  type="text"
+                  placeholder="🔍 Search by name or email..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
               
               <div className="flex-1 pr-2 overflow-y-auto custom-scrollbar">
@@ -186,15 +202,14 @@ function App() {
                     <div className="w-12 h-12 mb-4 border-b-2 border-blue-600 rounded-full animate-spin"></div>
                     <p>Loading your contacts...</p>
                   </div>
-                ) : contacts.length === 0 ? (
+                ) : filteredContacts.length === 0 ? (
                   <div className="py-20 text-center border-2 border-gray-200 border-dashed rounded-lg bg-gray-50">
-                    <p className="mb-2 text-4xl">📭</p>
-                    <p className="font-medium text-gray-500">No contacts found yet.</p>
-                    <p className="text-sm text-gray-400">Fill out the form to add one!</p>
+                    <p className="mb-2 text-4xl">🔍</p>
+                    <p className="font-medium text-gray-500">No contacts match your search.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {contacts.map((contact) => (
+                    {filteredContacts.map((contact) => (
                       <ContactCard 
                         key={contact._id} 
                         contact={contact} 
